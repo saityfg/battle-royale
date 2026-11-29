@@ -124,6 +124,7 @@ body.rot{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden}
 #ay label{display:flex;align-items:center;gap:10px;font-size:14px}#mzs{display:block;padding:14px 0;touch-action:none;cursor:pointer}#ay input{display:block;width:220px;height:20px;margin:0;accent-color:#ffd23c;pointer-events:none}
 #mp{justify-content:flex-start;touch-action:pan-x pan-y;overscroll-behavior:contain}#mp>*{flex-shrink:0}#mp>:first-child{margin-top:auto}#mp>:last-child{margin-bottom:auto}
 #lg{position:fixed;inset:0;z-index:25;background:#150f2e;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px;overflow-y:auto;touch-action:pan-x pan-y;font-family:"Arial Black",Impact,system-ui,sans-serif}#lg>:first-child{margin-top:auto}#lg>:last-child{margin-bottom:auto}#lg h2{margin-bottom:0}#lg button{font:inherit;font-size:18px;width:280px;max-width:100%;padding:12px;border-radius:12px;border:3px solid #0a0718;border-bottom-width:6px;background:#ffd23c;color:#1a1033;cursor:pointer}#lg #lgm{background:#1d1740;color:#f1ead2}#lg p{min-height:20px;margin:0;text-align:center;font:600 13px system-ui,sans-serif}
+#ay{justify-content:flex-start;overflow-y:auto;touch-action:pan-x pan-y;padding:12px}#ay>*{flex-shrink:0}#ay>:first-child{margin-top:auto}#ay>:last-child{margin-bottom:auto}#yap{font-size:14px;color:var(--accent);padding:8px 16px;cursor:pointer}#hile{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:420px}#sifre{display:flex;flex-direction:column;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:13px}#sfi{width:204px;padding:8px;text-align:center;border-radius:8px;border:3px solid #0a0718;background:#1d1740;letter-spacing:2px}#tus{display:grid;grid-template-columns:repeat(3,64px);gap:6px}#ay #tus button{padding:10px 0;font-size:18px}
 </style>
 </head>
 <body>
@@ -324,6 +325,7 @@ CH.forEach(c=>c.cls='orta');
 ['Gölge','Kartal','Şahin','Nişancı','Panter','Kovboy','Kage'].forEach(n=>CH.find(x=>x.n===n).cls='keskin');
 ['Korsan','Kurt'].forEach(n=>CH.find(x=>x.n===n).wp='shotgun');
 CH.forEach((c,i)=>{if(i&&!c.price)c.price=200});
+CH.forEach(c=>{if(c.n==='Sait'||c.n==='yfg')c.price=1000});
 const SKINS=[{n:'Klasik',price:0,c:'#cccccc'},{n:'Altın',hue:30,sat:1.5,br:1.15,c:'#ffd23c',price:300},{n:'Okyanus',hue:150,sat:1.2,br:1,c:'#39a8ff',price:300},{n:'Zehir',hue:80,sat:1.3,br:1,c:'#5aff5a',price:400},{n:'Gül',hue:280,sat:1.2,br:1.05,c:'#ff5acd',price:400},{n:'Lav',hue:-35,sat:1.5,br:1.05,c:'#ff4a2a',price:500},{n:'Gece',hue:230,sat:.5,br:.6,c:'#6a5aff',price:500},{n:'Buz',hue:190,sat:.6,br:1.3,c:'#bff0ff',price:600}];
 function SKOWN(id){return !id||ST.sk.indexOf(id)>=0}
 const SKD={},SKC={};
@@ -1115,6 +1117,36 @@ $('mzv').oninput=e=>{MZ.v=+e.target.value;mzApply()};
 for(const ev of ['pointerup','touchend','click','keydown'])document.addEventListener(ev,()=>{if(MZ.on&&(!AC||AC.state!=='running'))mzApply()},true);
 document.addEventListener('visibilitychange',()=>{if(AC){if(document.hidden)AC.suspend();else if(MZ.on)AC.resume()}});
 $('mzb').textContent='🎵 Sesler';
+</script>
+<script>
+/* Yapımcı yazısı: 5 kez dokununca hile menüsü açılır */
+(function(){
+  const ay=document.getElementById('ay');
+  const credit=document.createElement('div');credit.id='yap';credit.textContent='Yapımcı: Sait';
+  const box=document.createElement('div');box.id='hile';box.className='hide';
+  const lock=document.createElement('div');lock.id='sifre';lock.className='hide';
+  lock.innerHTML='<div id="sfi"></div><div id="tus"></div><span></span>';
+  ay.append(credit,lock,box);
+  const shown=lock.querySelector('#sfi'),pad=lock.querySelector('#tus'),msg=lock.querySelector('span');
+  let code='';
+  const show=()=>{shown.textContent=code?'●'.repeat(code.length):'Şifre'};
+  const check=()=>{if(code==='10151015'){lock.classList.add('hide');box.classList.remove('hide');msg.textContent='';box.scrollIntoView({block:'nearest'})}else msg.textContent='Şifre yanlış';code='';show()};
+  ['1','2','3','4','5','6','7','8','9','Sil','0','Aç'].forEach(k=>{const t=document.createElement('button');t.className='upb';t.textContent=k;
+    t.onclick=()=>{if(k==='Aç')return check();if(k==='Sil')code=code.slice(0,-1);else if(code.length<12)code+=k;msg.textContent='';show()};pad.appendChild(t)});
+  show();
+  let taps=0,last=0,god=false;
+  credit.onclick=()=>{const now=Date.now();taps=now-last<1500?taps+1:1;last=now;
+    if(taps>=5){taps=0;if(box.classList.contains('hide')){lock.classList.remove('hide');lock.scrollIntoView({block:'nearest'})}}};
+  const btn=(text,fn)=>{const b=document.createElement('button');b.className='upb';b.textContent=text;b.onclick=()=>{fn(b);saveST();renderCards()};box.appendChild(b);return b};
+  const done=(b)=>{b.textContent='✔ '+b.textContent.replace('✔ ','')};
+  btn('+1000 altın',()=>{ST.g+=1000});
+  btn('Tüm karakterler',b=>{CH.forEach((c,i)=>{if(c.price&&!ST.own.includes(i))ST.own.push(i)});done(b)});
+  btn('Tüm skinler',b=>{SKINS.forEach((k,i)=>{if(k.price&&!ST.sk.includes(i))ST.sk.push(i)});done(b)});
+  btn('Maksimum seviye',b=>{CH.forEach((c,i)=>{ST.lv[i]=MAXLV});done(b)});
+  btn('Ölümsüzlük: Kapalı',b=>{god=!god;b.textContent='Ölümsüzlük: '+(god?'Açık':'Kapalı')});
+  const realHurt=hurt;
+  hurt=function(e){if(god&&!MP&&e&&e.isP)return;return realHurt.apply(this,arguments)};
+})();
 </script>
 </body>
 </html>
